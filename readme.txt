@@ -5,7 +5,7 @@ Tags: seo, sitemap, local, google, webmaster
 Requires at least: 4.9
 Requires PHP: 7.4
 Requires CP: 2.5
-Tested up to: 2.7.3
+Tested up to: 2.7.4
 Stable tag: 2.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -60,6 +60,7 @@ Upload and activate the plugin.
 == Changelog ==
 
 = 2.2.0 =
+* Confirm compatibility with ClassicPress 2.7.4
 * Add llms.txt, AI crawler controls in robots.txt and an AI-overview readiness checklist
 * Add a search result preview and an Open Graph type per post
 * Add an option to disable the sitelinks search action

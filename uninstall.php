@@ -53,14 +53,14 @@ if ( ! is_multisite() ) {
 }
 
 $sites_per_page = 100;
-$page           = 1;
+$site_page      = 1;
 
 do {
     $site_ids = get_sites(
         [
             'fields' => 'ids',
             'number' => $sites_per_page,
-            'offset' => ( $page - 1 ) * $sites_per_page,
+            'offset' => ( $site_page - 1 ) * $sites_per_page,
         ]
     );
 
@@ -74,5 +74,6 @@ do {
         }
     }
 
-    ++$page;
-} while ( count( $site_ids ) === $sites_per_page );
+    ++$site_page;
+    $sites_found = count( $site_ids );
+} while ( $sites_found === $sites_per_page );

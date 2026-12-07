@@ -298,7 +298,10 @@ function w3p_breadcrumbs() {
             if ( $post_type !== 'post' ) {
                 $post_type_object = get_post_type_object( $post_type );
                 if ( $post_type_object instanceof WP_Post_Type ) {
-                    $post_type_archive = get_post_type_archive_link( $post_type ) ?: '#';
+                    $post_type_archive = get_post_type_archive_link( $post_type );
+                    if ( ! $post_type_archive ) {
+                        $post_type_archive = '#';
+                    }
                     echo wp_kses_data( w3p_breadcrumb_wrapper( $post_type_object->labels->name, $post_type_archive, 'item-cat item-custom-post-type-' . $post_type, $counter ) );
                     ++$counter;
                 }
@@ -317,7 +320,10 @@ function w3p_breadcrumbs() {
             if ( $post_type !== 'post' ) {
                 $post_type_object = get_post_type_object( $post_type );
                 if ( $post_type_object instanceof WP_Post_Type ) {
-                    $post_type_archive = get_post_type_archive_link( $post_type ) ?: '#';
+                    $post_type_archive = get_post_type_archive_link( $post_type );
+                    if ( ! $post_type_archive ) {
+                        $post_type_archive = '#';
+                    }
                     echo wp_kses_data( w3p_breadcrumb_wrapper( $post_type_object->labels->name, $post_type_archive, 'item-cat item-custom-post-type-' . $post_type, $counter ) );
                     ++$counter;
                 }
