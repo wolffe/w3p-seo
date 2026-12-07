@@ -51,7 +51,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name IN ('widget_aioseo-breadcrumb-widget','widget_aioseo-html-sitemap-widget')",
-            'aioseo_%'
+            $wpdb->esc_like( 'aioseo_' ) . '%'
         )
     );
 
@@ -59,8 +59,8 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-            '_transient_aioseo_%',
-            '_transient_timeout_aioseo_%'
+            $wpdb->esc_like( '_transient_aioseo_' ) . '%',
+            $wpdb->esc_like( '_transient_timeout_aioseo_' ) . '%'
         )
     );
 
@@ -68,7 +68,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s",
-            'aioseo_%'
+            $wpdb->esc_like( 'aioseo_' ) . '%'
         )
     );
 
@@ -76,7 +76,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s",
-            'aioseo_%'
+            $wpdb->esc_like( 'aioseo_' ) . '%'
         )
     );
 
@@ -84,7 +84,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %s",
-            'aioseo_%'
+            $wpdb->esc_like( 'aioseo_' ) . '%'
         )
     );
 
@@ -92,7 +92,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->commentmeta} WHERE meta_key LIKE %s",
-            'aioseo_%'
+            $wpdb->esc_like( 'aioseo_' ) . '%'
         )
     );
 
@@ -123,7 +123,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-            'wpseo_%'
+            $wpdb->esc_like( 'wpseo_' ) . '%'
         )
     );
 
@@ -131,8 +131,8 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-            '_transient_wpseo_%',
-            '_transient_timeout_wpseo_%'
+            $wpdb->esc_like( '_transient_wpseo_' ) . '%',
+            $wpdb->esc_like( '_transient_timeout_wpseo_' ) . '%'
         )
     );
 
@@ -140,7 +140,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s",
-            'wpseo_%'
+            $wpdb->esc_like( 'wpseo_' ) . '%'
         )
     );
 
@@ -148,7 +148,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s",
-            '_yoast_%'
+            $wpdb->esc_like( '_yoast_' ) . '%'
         )
     );
 
@@ -156,7 +156,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %s",
-            'wpseo_%'
+            $wpdb->esc_like( 'wpseo_' ) . '%'
         )
     );
 
@@ -164,7 +164,7 @@ if ( isset( $_POST['w3p_aioseo_cleanup'] ) ) {
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$wpdb->commentmeta} WHERE meta_key LIKE %s",
-            'wpseo_%'
+            $wpdb->esc_like( 'wpseo_' ) . '%'
         )
     );
 

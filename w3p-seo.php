@@ -5,7 +5,7 @@
  * Description: W3P SEO aims to provide advanced options for any web developer. W3P SEO has options for search engines, such as ownership verification, local business JSON-LD data, Open Graph, analytics, header and footer easy code insertion and optimised SEO defaults.
  * Author: Ciprian Popescu
  * Author URI: https://getbutterfly.com/
- * Version: 2.1.5
+ * Version: 2.2.0
  * Requires PHP: 7.4
  * Requires CP: 2.5
  * Text Domain: w3p-seo
@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'W3P_URL', WP_PLUGIN_URL . '/' . dirname( plugin_basename( __FILE__ ) ) );
 define( 'W3P_PATH', plugin_dir_path( __FILE__ ) );
-define( 'W3P_VERSION', '2.1.5' );
+define( 'W3P_VERSION', '2.2.0' );
 
 require 'includes/functions.php';
 require 'includes/meta.php';
@@ -43,6 +43,7 @@ require 'includes/schema-breadcrumbs.php';
 require 'modules/w3p-settings.php';
 require 'modules/w3p-list-subpages.php';
 require 'modules/w3p-search-console.php';
+require 'modules/w3p-ai-search.php';
 
 add_action( 'admin_menu', 'w3p_settings_menu' );
 

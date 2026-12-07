@@ -159,25 +159,21 @@ function w3p_head_og() {
     $out = '';
 
     $w3p_excerpt = w3p_get_excerpt( $post->ID );
-    $w3p_excerpt = strip_shortcodes( $w3p_excerpt );
+    $w3p_excerpt = w3p_strip_all_shortcodes( $w3p_excerpt );
     $w3p_excerpt = wp_strip_all_tags( $w3p_excerpt );
 
     if ( empty( $w3p_excerpt ) ) {
         $w3p_excerpt = w3p_remove_html_comments( get_the_content( '', '', $post->ID ) );
-        $w3p_excerpt = strip_shortcodes( $w3p_excerpt );
+        $w3p_excerpt = w3p_strip_all_shortcodes( $w3p_excerpt );
         $w3p_excerpt = wp_strip_all_tags( $w3p_excerpt );
-        $w3p_excerpt = substr( $w3p_excerpt, 0, 300 );
+        $w3p_excerpt = mb_substr( $w3p_excerpt, 0, 300 );
     }
 
     if ( is_category() ) {
         $w3p_excerpt = wp_strip_all_tags( category_description() );
     }
 
-    if ( is_front_page() ) {
-        $out .= '<meta property="og:type" content="website">';
-    } else {
-        $out .= '<meta property="og:type" content="article">';
-    }
+    $out .= '<meta property="og:type" content="' . esc_attr( w3p_get_og_type( $post->ID ) ) . '">';
 
     $title      = esc_html( wp_strip_all_tags( get_the_title() ) );
     $permalink  = esc_url( get_permalink() );
@@ -292,7 +288,7 @@ function w3p_breadcrumbs() {
         ++$counter;
 
         if ( is_archive() && ! is_tax() && ! is_category() && ! is_tag() ) {
-            echo wp_kses_data( w3p_breadcrumb_wrapper( post_type_archive_title( $prefix, false ), '#', 'item-current item-archive', $counter ) );
+            echo wp_kses_data( w3p_breadcrumb_wrapper( post_type_archive_title( '', false ), '#', 'item-current item-archive', $counter ) );
             ++$counter;
         } elseif ( is_archive() && is_tax() && ! is_category() && ! is_tag() ) {
             // If post is a custom post type
@@ -300,27 +296,31 @@ function w3p_breadcrumbs() {
 
             // If it is a custom post type display name and link
             if ( $post_type !== 'post' ) {
-                $post_type_object  = get_post_type_object( $post_type );
-                $post_type_archive = get_post_type_archive_link( $post_type );
-
-                echo wp_kses_data( w3p_breadcrumb_wrapper( $post_type_object->labels->name, $post_type_archive, 'item-cat item-custom-post-type-' . $post_type . '', $counter ) );
-                ++$counter;
+                $post_type_object = get_post_type_object( $post_type );
+                if ( $post_type_object instanceof WP_Post_Type ) {
+                    $post_type_archive = get_post_type_archive_link( $post_type ) ?: '#';
+                    echo wp_kses_data( w3p_breadcrumb_wrapper( $post_type_object->labels->name, $post_type_archive, 'item-cat item-custom-post-type-' . $post_type, $counter ) );
+                    ++$counter;
+                }
             }
 
-            $custom_tax_name = get_queried_object()->name;
-            echo wp_kses_data( w3p_breadcrumb_wrapper( $custom_tax_name, '#', 'item-current item-archive', $counter ) );
-            ++$counter;
+            $queried_term = get_queried_object();
+            if ( $queried_term instanceof WP_Term ) {
+                echo wp_kses_data( w3p_breadcrumb_wrapper( $queried_term->name, '#', 'item-current item-archive', $counter ) );
+                ++$counter;
+            }
         } elseif ( is_single() ) {
             // If post is a custom post type
             $post_type = get_post_type();
 
             // If it is a custom post type display name and link
             if ( $post_type !== 'post' ) {
-                $post_type_object  = get_post_type_object( $post_type );
-                $post_type_archive = get_post_type_archive_link( $post_type );
-
-                echo wp_kses_data( w3p_breadcrumb_wrapper( $post_type_object->labels->name, $post_type_archive, 'item-cat item-custom-post-type-' . $post_type . '', $counter ) );
-                ++$counter;
+                $post_type_object = get_post_type_object( $post_type );
+                if ( $post_type_object instanceof WP_Post_Type ) {
+                    $post_type_archive = get_post_type_archive_link( $post_type ) ?: '#';
+                    echo wp_kses_data( w3p_breadcrumb_wrapper( $post_type_object->labels->name, $post_type_archive, 'item-cat item-custom-post-type-' . $post_type, $counter ) );
+                    ++$counter;
+                }
             }
 
             // Get post category info
@@ -328,7 +328,7 @@ function w3p_breadcrumbs() {
 
             if ( ! empty( $category ) ) {
                 // Get last category post is in
-                $last_category = end( array_values( $category ) );
+                $last_category = $category[ count( $category ) - 1 ];
 
                 // Get parent any categories and create array
                 $get_cat_parents = rtrim( get_category_parents( $last_category->term_id, true, ',' ), ',' );
@@ -346,10 +346,15 @@ function w3p_breadcrumbs() {
             $taxonomy_exists = taxonomy_exists( $custom_taxonomy );
             if ( empty( $last_category ) && ! empty( $custom_taxonomy ) && $taxonomy_exists ) {
                 $taxonomy_terms = get_the_terms( $post->ID, $custom_taxonomy );
-                $cat_id         = $taxonomy_terms[0]->term_id;
-                $cat_nicename   = $taxonomy_terms[0]->slug;
-                $cat_link       = get_term_link( $taxonomy_terms[0]->term_id, $custom_taxonomy );
-                $cat_name       = $taxonomy_terms[0]->name;
+                if ( ! is_wp_error( $taxonomy_terms ) && ! empty( $taxonomy_terms ) ) {
+                    $term_link = get_term_link( $taxonomy_terms[0]->term_id, $custom_taxonomy );
+                    if ( ! is_wp_error( $term_link ) ) {
+                        $cat_id       = $taxonomy_terms[0]->term_id;
+                        $cat_nicename = $taxonomy_terms[0]->slug;
+                        $cat_link     = $term_link;
+                        $cat_name     = $taxonomy_terms[0]->name;
+                    }
+                }
             }
 
             // Check if the post is in a category
@@ -407,20 +412,13 @@ function w3p_breadcrumbs() {
             // Tag page
 
             // Get tag information
-            $term_id       = get_query_var( 'tag_id' );
-            $terms         = get_terms(
-                [
-                    'taxonomy' => 'post_tag',
-                    'include'  => $term_id,
-                ]
-            );
-            $get_term_id   = $terms[0]->term_id;
-            $get_term_slug = $terms[0]->slug;
-            $get_term_name = $terms[0]->name;
+            $term = get_queried_object();
 
             // Display the tag name
-            echo wp_kses_data( w3p_breadcrumb_wrapper( $get_term_name, '#', 'item-current item-tag-' . $get_term_id . ' item-tag-' . $get_term_slug . '', $counter ) );
-            ++$counter;
+            if ( $term instanceof WP_Term ) {
+                echo wp_kses_data( w3p_breadcrumb_wrapper( $term->name, '#', 'item-current item-tag-' . $term->term_id . ' item-tag-' . $term->slug, $counter ) );
+                ++$counter;
+            }
         } elseif ( is_day() ) {
             // Day archive
 

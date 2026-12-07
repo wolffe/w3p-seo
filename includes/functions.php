@@ -254,6 +254,55 @@ function w3p_document_title( $title ) {
 
 
 
+function w3p_get_og_types() {
+    return [
+        'website'     => 'Website',
+        'article'     => 'Article',
+        'product'     => 'Product',
+        'book'        => 'Book',
+        'profile'     => 'Profile',
+        'video.other' => 'Video',
+    ];
+}
+
+/**
+ * Open Graph type for a post: its own choice, else article for posts and website for everything else.
+ * The front page is always website unless the static front page has its own choice.
+ *
+ * @param int $post_id Post ID.
+ * @return string
+ */
+function w3p_get_og_type( $post_id ) {
+    $types   = w3p_get_og_types();
+    $og_type = get_post_meta( $post_id, '_w3p_og_type', true );
+
+    if ( is_front_page() ) {
+        $front_id = (int) get_option( 'page_on_front' );
+        if ( $front_id && (int) $post_id === $front_id && isset( $types[ $og_type ] ) ) {
+            return $og_type;
+        }
+
+        return 'website';
+    }
+
+    if ( isset( $types[ $og_type ] ) ) {
+        return $og_type;
+    }
+
+    return get_post_type( $post_id ) === 'post' ? 'article' : 'website';
+}
+
+/**
+ * Remove every shortcode-like tag. strip_shortcodes() only removes registered tags, so tags left behind by
+ * deactivated plugins would otherwise leak into descriptions.
+ *
+ * @param string $text Text.
+ * @return string
+ */
+function w3p_strip_all_shortcodes( $text ) {
+    return preg_replace( '/\[\/?[a-zA-Z][\w-]*(?:\s[^\]]*)?\/?\]/', '', strip_shortcodes( (string) $text ) );
+}
+
 function w3p_get_excerpt( $post_id ) {
     $custom_excerpt = get_post_meta( $post_id, '_w3p_excerpt', true );
     if ( (string) $custom_excerpt !== '' ) {
@@ -266,10 +315,10 @@ function w3p_get_excerpt( $post_id ) {
     }
 
     if ( ! empty( $post->post_excerpt ) ) {
-        return esc_attr( wp_strip_all_tags( $post->post_excerpt ) );
+        return esc_attr( wp_strip_all_tags( w3p_strip_all_shortcodes( $post->post_excerpt ) ) );
     }
 
-    $content = strip_shortcodes( $post->post_content );
+    $content = w3p_strip_all_shortcodes( $post->post_content );
     $content = sanitize_text_field( $content );
     $content = str_replace( [ '&nbsp;', "\xC2\xA0" ], ' ', $content );
 
@@ -336,12 +385,7 @@ function w3p_add_canonical_link() {
     } elseif ( is_category() || is_tag() || is_tax() ) {
         $term = get_queried_object();
         if ( $term && ! is_wp_error( $term ) ) {
-            if ( is_category() ) {
-                $current_url   = home_url( $request_uri );
-                $canonical_url = strtok( $current_url, '?' );
-            } else {
-                $canonical_url = get_term_link( $term );
-            }
+            $canonical_url = get_term_link( $term );
 
             if ( is_wp_error( $canonical_url ) ) {
                 $current_url   = home_url( $request_uri );
@@ -507,17 +551,20 @@ function w3p_add_kg_schema() {
             '@id' => $home_url . '#organization',
         ],
         'inLanguage'      => $website_language,
-        'potentialAction' => [
+    ];
+    if ( (int) get_option( 'w3p_disable_search_action' ) !== 1 ) {
+        // ClassicPress searches with ?s=
+        $website['potentialAction'] = [
             [
                 '@type'       => 'SearchAction',
                 'target'      => [
                     '@type'       => 'EntryPoint',
-                    'urlTemplate' => $home_url . '?q={search_term_string}',
+                    'urlTemplate' => $home_url . '?s={search_term_string}',
                 ],
                 'query-input' => 'required name=search_term_string',
             ],
-        ],
-    ];
+        ];
+    }
     $schema['@graph'][] = $website;
 
     // Image Schema if a featured image exists

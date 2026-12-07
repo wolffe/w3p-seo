@@ -6,7 +6,7 @@ Requires at least: 4.9
 Requires PHP: 7.4
 Requires CP: 2.5
 Tested up to: 2.7.3
-Stable tag: 2.1.5
+Stable tag: 2.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,6 +18,37 @@ W3P SEO has options for search engines, such as ownership verification, local bu
 
 W3P SEO also features native XML sitemaps and advanced topic clustering settings.
 
+= AI search =
+
+* **llms.txt** – publish a plain-text summary of your site for AI tools at /llms.txt.
+* **AI crawler controls** – block GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others in robots.txt with a checkbox each. Regular search engines are not affected.
+* **AI-overview readiness** – a short checklist in the editor: direct opening paragraph, H2 sections, lists or tables and description length.
+* **Search result preview** while you type the SEO title and description.
+
+Auto-generated descriptions remove leftover shortcodes from deactivated plugins, so text like `[pricing_table id="3"]` never shows up in search results.
+
+= Breadcrumbs =
+
+W3P provides three breadcrumb output methods:
+
+* **JSON-LD:** breadcrumb structured data in the page head. It adds no visible navigation and is generated automatically for supported page types.
+* **Content microdata:** enable **Schema breadcrumbs** in the W3P SEO settings to prepend HTML microdata to post and page content, with basic inline styling.
+* **Theme template function:** call `w3p_breadcrumbs()` from a theme template to echo an ordered HTML list with breadcrumb microdata where it is called:
+
+<code>&lt;?php if ( function_exists( 'w3p_breadcrumbs' ) ) { w3p_breadcrumbs(); } ?&gt;</code>
+
+These methods have separate output locations and can produce multiple breadcrumb representations when used together. Use the content microdata option or the template function for visible breadcrumb navigation.
+
+= Subpages shortcode =
+
+Use `[subpages]` to list the published subpages of a page, so parent pages can work like categories. Each subpage shows its linked title, last modified date and excerpt.
+
+* `parent-id="42"` lists the subpages of page 42. Default: the current page.
+* `orderby="menu_order"` (default) sorts by page order; `orderby="modified"` shows the most recently updated first.
+* `hide="date"`, `hide="excerpt"` or `hide="date, excerpt"` leaves out the date and/or the excerpt.
+
+Example: `[subpages parent-id="42" orderby="modified" hide="date"]`
+
 Find more tools at [ClassicPress Plugins](https://getbutterfly.com/classicpress-plugins/).
 
 For support, feature requests and bug reporting, please visit the [official website](https://getbutterfly.com/wordpress-plugins/w3p-seo/ "getButterfly - W3P SEO").
@@ -27,6 +58,19 @@ For support, feature requests and bug reporting, please visit the [official webs
 Upload and activate the plugin.
 
 == Changelog ==
+
+= 2.2.0 =
+* Add llms.txt, AI crawler controls in robots.txt and an AI-overview readiness checklist
+* Add a search result preview and an Open Graph type per post
+* Add an option to disable the sitelinks search action
+* Add a Remove Image button for the default Open Graph image
+* Add uninstall cleanup of options, transients and post meta
+* Paginate the metadata reports
+* Fix the sitelinks search action, which used ?q= instead of the ClassicPress search parameter ?s=
+* Fix [subpages] ignoring parent-id, add the hide parameter and escape the output
+* Fix category canonical URLs, breadcrumb notices and leftover shortcodes in descriptions
+* Escape the LIKE patterns in the Yoast and AIOSEO cleanup tools
+* Feature WP Lighthouse in place of Active Analytics, which is now part of it
 
 = 2.1.5 =
 * Confirm compatibility with ClassicPress 2.7.3.

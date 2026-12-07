@@ -38,7 +38,7 @@ function w3p_settings() {
     <div class="wrap wrap--w3p">
         <h2><?php esc_html_e( 'W3P SEO Settings', 'w3p-seo' ); ?></h2>
 
-        <?php $tab = isset( $_GET['tab'] ) ? (string) sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'settings'; ?>
+        <?php $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'settings'; ?>
 
         <h2 class="nav-tab-wrapper">
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=w3p&amp;tab=settings' ) ); ?>" class="nav-tab <?php echo $tab === 'settings' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Settings', 'w3p-seo' ); ?></a>
@@ -84,9 +84,8 @@ function w3p_settings() {
                 <h3>Thank you for using W3P SEO!</h3>
                 <p>W3P SEO aims to provide the required SEO options for any web developer.</p>
                 <p style="font-size:14px">
-                    <b>Featured plugins:</b>&#32;
-                    🔥 <a href="https://getbutterfly.com/wordpress-plugins/active-analytics/" target="_blank" rel="external noopener">Active Analytics</a> and&#32;
-                    🚀 <a href="https://getbutterfly.com/wordpress-plugins/lighthouse/" target="_blank" rel="external noopener">WP Lighthouse</a>&#32;
+                    <b>Featured plugin:</b>&#32;
+                    🚀 <a href="https://getbutterfly.com/wordpress-plugins/lighthouse/" target="_blank" rel="external noopener">WP Lighthouse</a>.&#32;
                     Have you tried our other <a href="https://getbutterfly.com/wordpress-plugins/">WordPress plugins</a> or <a href="https://directory.classicpress.net/developer/getbutterfly/">ClassicPress plugins</a>?
                 </p>
             </div>
@@ -158,8 +157,14 @@ function w3p_settings() {
                             <td>
                                 <p>
                                     <strong>List Subpages</strong>
-                                    <br>Use the <code>[subpages]</code> shortcode to list the subpages of the current page as a <code>ul/li</code> list, allowing you to use parent pages in a similar way to categories. The <code>ul</code> structure is ready for styling using the <code>.w3p-subpages</code> CSS class.
+                                    <br>Use the <code>[subpages]</code> shortcode to list the published subpages of a page, allowing you to use parent pages in a similar way to categories. Each subpage is shown as a <code>div</code> with its title (linked), last modified date and excerpt.
                                 </p>
+                                <ul>
+                                    <li><code>parent-id="42"</code> &ndash; list the subpages of page 42 instead of the current page.</li>
+                                    <li><code>orderby="menu_order"</code> (default, page order ascending) or <code>orderby="modified"</code> (last updated first).</li>
+                                    <li><code>hide="date"</code>, <code>hide="excerpt"</code> or <code>hide="date, excerpt"</code> &ndash; leave out the date and/or the excerpt.</li>
+                                </ul>
+                                <p>Example: <code>[subpages parent-id="42" orderby="modified" hide="date"]</code></p>
                             </td>
                         </tr>
                     </tbody>
@@ -174,7 +179,7 @@ function w3p_settings() {
             <p>&copy;<?php echo esc_attr( wp_date( 'Y' ) ); ?> <a href="https://getbutterfly.com/" rel="external"><strong>getButterfly</strong>.com</a> &middot; <small>Code wrangling since 2005</small></p>
             <?php
         } elseif ( $tab === 'console' ) {
-            $sub_tab = isset( $_GET['tab2'] ) ? (string) sanitize_text_field( wp_unslash( $_GET['tab2'] ) ) : 'verification';
+            $sub_tab = isset( $_GET['tab2'] ) && is_string( $_GET['tab2'] ) ? sanitize_key( wp_unslash( $_GET['tab2'] ) ) : 'verification';
             ?>
             <h2>Search Engine Console Settings</h2>
 
@@ -257,7 +262,7 @@ function w3p_settings() {
                     update_option( 'w3p_local_address', w3p_get_post_text( 'w3p_local_address' ) );
                     update_option( 'w3p_local_postal_code', w3p_get_post_text( 'w3p_local_postal_code' ) );
                     update_option( 'w3p_local_country', w3p_get_post_text( 'w3p_local_country' ) );
-                    update_option( 'w3p_local_country_code', w3p_get_post_text( 'w3p_local_country_code' ) );
+                    update_option( 'w3p_local_country_code', substr( strtoupper( w3p_get_post_text( 'w3p_local_country_code' ) ), 0, 2 ) );
                     update_option( 'w3p_telephone', w3p_get_post_text( 'w3p_telephone' ) );
 
                     update_option( 'w3p_local_image_1', w3p_get_post_url( 'w3p_local_image_1' ) );
@@ -450,7 +455,7 @@ function w3p_settings() {
                 </script>
                 <?php
             } elseif ( (string) $sub_tab === 'kg' ) {
-                if ( isset( $_POST['info_update'] ) ) {
+                if ( isset( $_POST['info_update'] ) && current_user_can( 'manage_options' ) ) {
                     if ( ! isset( $_POST['w3p_settings_nonce'] ) || ! check_admin_referer( 'save_w3p_settings_action', 'w3p_settings_nonce' ) ) {
                         wp_die( esc_html__( 'Nonce verification failed. Please try again.', 'w3p-seo' ) );
                     }
@@ -477,6 +482,8 @@ function w3p_settings() {
 
                     $w3p_kg_same_as = w3p_get_post_textarea( 'w3p_kg_same_as' );
                     update_option( 'w3p_kg_same_as', $w3p_kg_same_as );
+
+                    update_option( 'w3p_disable_search_action', w3p_get_post_checkbox( 'w3p_disable_search_action' ) );
 
                     echo '<div class="updated notice is-dismissible"><p>Settings updated successfully!</p></div>';
                 }
@@ -539,6 +546,16 @@ function w3p_settings() {
                                     <p>
                                         <textarea class="large-text" rows="6" name="w3p_kg_same_as"><?php echo esc_attr( get_option( 'w3p_kg_same_as' ) ); ?></textarea>
                                         <br><small>Add one or more social links (Facebook, X (Twitter), LinkedIn, Instagram, YouTube, one URL per line).</small>
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><label>Sitelinks Search</label></th>
+                                <td>
+                                    <p>
+                                        <input name="w3p_disable_search_action" id="w3p_disable_search_action" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'w3p_disable_search_action' ) ); ?>>
+                                        <label for="w3p_disable_search_action">Disable sitelinks search action (<code>SearchAction</code>)</label>
+                                        <br><small>Removes <code>potentialAction</code> from the <code>WebSite</code> schema. Use this if your site does not handle the search URL.</small>
                                     </p>
                                 </td>
                             </tr>
@@ -631,7 +648,7 @@ function w3p_settings() {
                             <tr>
                                 <th scope="row"><label>Default Open Graph image</label></th>
                                 <td>
-                                    <div>
+                                    <div id="w3p-default-image-preview">
                                         <?php
                                         if ( get_option( 'w3p_fb_default_image' ) ) {
                                             $image_url = get_option( 'w3p_fb_default_image' );
@@ -639,11 +656,13 @@ function w3p_settings() {
                                         } else {
                                             echo '<p>No image selected.</p>';
                                         }
-
-                                        wp_enqueue_media();
                                         ?>
+                                    </div>
+                                    <?php wp_enqueue_media(); ?>
+                                    <div>
                                         <input id="w3p-image-url" type="hidden" name="w3p_fb_default_image" value="<?php echo esc_url( get_option( 'w3p_fb_default_image' ) ); ?>">
                                         <input id="w3p-upload-image-btn" type="button" class="button button-secondary" value="Upload or Select Image">
+                                        <input id="w3p-clear-image-btn" type="button" class="button button-secondary" value="Remove Image">
                                     </div>
                                 </td>
                             </tr>
@@ -684,6 +703,11 @@ function w3p_settings() {
                         mediaUploader.open();
                     });
                 });
+
+                document.getElementById('w3p-clear-image-btn').addEventListener('click', () => {
+                    document.getElementById('w3p-image-url').value = '';
+                    document.getElementById('w3p-default-image-preview').innerHTML = '<p>No image selected.</p>';
+                });
                 </script>
                 <?php
             } elseif ( $sub_tab === 'crawl' ) {
@@ -693,6 +717,15 @@ function w3p_settings() {
                     }
 
                     update_option( 'w3p_noindex_queries', w3p_get_post_checkbox( 'w3p_noindex_queries' ) );
+
+                    $available_bots = array_keys( w3p_ai_bots() );
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is checked against the crawler allowlist below.
+                    $posted_bots  = isset( $_POST['w3p_block_ai_bots'] ) && is_array( $_POST['w3p_block_ai_bots'] ) ? array_filter( wp_unslash( $_POST['w3p_block_ai_bots'] ), 'is_string' ) : [];
+                    $blocked_bots = array_values( array_intersect( array_slice( $posted_bots, 0, count( $available_bots ) ), $available_bots ) );
+                    update_option( 'w3p_block_ai_bots', $blocked_bots );
+                    update_option( 'w3p_llms_txt', w3p_get_post_checkbox( 'w3p_llms_txt' ) );
+                    delete_option( 'w3p_faq_schema' ); // FAQ schema was removed
+                    w3p_flush_llms_txt();
 
                     echo '<div class="updated notice is-dismissible"><p>Settings updated!</p></div>';
                 }
@@ -710,6 +743,30 @@ function w3p_settings() {
                                 <td>
                                     <p>
                                         <input name="w3p_noindex_queries" id="w3p_noindex_queries" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'w3p_noindex_queries' ) ); ?>> <label for="w3p_noindex_queries">Noindex URLs with parameters</label>
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row" colspan="2"><h3>AI Search</h3></th>
+                            </tr>
+                            <tr>
+                                <th scope="row"><label>Block AI crawlers</label></th>
+                                <td>
+                                    <?php $w3p_blocked = (array) get_option( 'w3p_block_ai_bots', [] ); ?>
+                                    <?php foreach ( w3p_ai_bots() as $w3p_bot => $w3p_bot_label ) { ?>
+                                        <p>
+                                            <input name="w3p_block_ai_bots[]" id="w3p_bot_<?php echo esc_attr( $w3p_bot ); ?>" type="checkbox" value="<?php echo esc_attr( $w3p_bot ); ?>" <?php checked( in_array( $w3p_bot, $w3p_blocked, true ) ); ?>> <label for="w3p_bot_<?php echo esc_attr( $w3p_bot ); ?>"><code><?php echo esc_html( $w3p_bot ); ?></code> – <?php echo esc_html( $w3p_bot_label ); ?></label>
+                                        </p>
+                                    <?php } ?>
+                                    <p class="description">Adds <code>Disallow: /</code> rules to your <a href="<?php echo esc_url( home_url( '/robots.txt' ) ); ?>" target="_blank">robots.txt</a>. Blocking a crawler also keeps your content out of that service's answers. Regular search engines are not affected. A physical robots.txt file on the server overrides this.</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><label for="w3p_llms_txt">llms.txt</label></th>
+                                <td>
+                                    <p>
+                                        <input name="w3p_llms_txt" id="w3p_llms_txt" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'w3p_llms_txt' ) ); ?>> <label for="w3p_llms_txt">Publish <a href="<?php echo esc_url( home_url( '/llms.txt' ) ); ?>" target="_blank">/llms.txt</a></label>
+                                        <br><small>A plain-text summary of your site (name, tagline, pages and recent posts with their descriptions) for AI tools. Noindexed content is left out.</small>
                                     </p>
                                 </td>
                             </tr>
@@ -895,7 +952,23 @@ function w3p_settings() {
                 </form>
                 <?php
             }
-        } elseif ( (string) $tab === 'meta' ) {
+        } elseif ( in_array( (string) $tab, [ 'meta', 'meta-posts' ], true ) ) {
+            $post_type      = $tab === 'meta' ? 'page' : 'post';
+            $page_var       = $tab === 'meta' ? 'w3p_page_report' : 'w3p_post_report';
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page number for the report.
+            $report_page    = isset( $_GET[ $page_var ] ) && is_scalar( $_GET[ $page_var ] ) ? max( 1, absint( wp_unslash( $_GET[ $page_var ] ) ) ) : 1;
+            $show_yoast     = (int) get_option( 'w3p_enable_yoast_migrator' ) === 1;
+            $show_rank_math = (int) get_option( 'w3p_enable_rankmath_migrator' ) === 1;
+            $report         = new WP_Query(
+                [
+                    'post_type'              => $post_type,
+                    'post_status'            => 'publish',
+                    'posts_per_page'         => 100,
+                    'paged'                  => $report_page,
+                    'update_post_meta_cache' => true,
+                    'update_post_term_cache' => false,
+                ]
+            );
             ?>
             <h3>Meta Report</h3>
 
@@ -911,47 +984,35 @@ function w3p_settings() {
                 <tbody>
 
                 <?php
-                $all_page_ids = get_posts(
-                    [
-                        'fields'         => 'ids',
-                        'posts_per_page' => -1,
-                        'post_type'      => 'page',
-                    ]
-                );
+                foreach ( $report->posts as $report_post ) {
+                    $page_id   = (int) $report_post->ID;
+                    $permalink = get_permalink( $report_post );
+                    $edit_link = admin_url( 'post.php?post=' . $page_id . '&action=edit' );
 
-                foreach ( $all_page_ids as $page_id ) {
-                    echo '<tr>
-                        <td><small><code>' . intval( $page_id ) . '</code></small></td>
-                        <td>
-                            <b>' . esc_attr( get_the_title( $page_id ) ) . '</b>
-                            <br><small><a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_url( get_permalink( $page_id ) ) . '</a></small>
-                            <br>
-                            <a href="' . esc_url( get_permalink( $page_id ) ) . '">View</a>
-                            <a href="' . esc_url( admin_url( 'post.php?post=' . $page_id . '&action=edit' ) ) . '">Edit</a>
-                        </td>
-                        <td>' .
-                            esc_attr( get_post_meta( $page_id, '_w3p_title', true ) );
+                    echo '<tr>';
+                    echo '<td><small><code>' . esc_html( (string) $page_id ) . '</code></small></td>';
+                    echo '<td><b>' . esc_html( get_the_title( $report_post ) ) . '</b>';
+                    echo '<br><small><a href="' . esc_url( $permalink ) . '">' . esc_html( $permalink ) . '</a></small>';
+                    echo '<br><a href="' . esc_url( $permalink ) . '">View</a> <a href="' . esc_url( $edit_link ) . '">Edit</a></td>';
+                    echo '<td>' . esc_html( get_post_meta( $page_id, '_w3p_title', true ) );
 
-                    if ( (int) get_option( 'w3p_enable_yoast_migrator' ) === 1 ) {
-                        echo '<br><small><b>Yoast Migrator:</b> ' . esc_attr( get_post_meta( $page_id, '_yoast_wpseo_title', true ) ) . '</small>';
+                    if ( $show_yoast ) {
+                        echo '<br><small><b>Yoast Migrator:</b> ' . esc_html( get_post_meta( $page_id, '_yoast_wpseo_title', true ) ) . '</small>';
                     }
-                    if ( (int) get_option( 'w3p_enable_rankmath_migrator' ) === 1 ) {
-                        echo '<br><small><b>Rank Math Migrator:</b> ' . esc_attr( get_post_meta( $page_id, 'rank_math_title', true ) ) . '</small>';
+                    if ( $show_rank_math ) {
+                        echo '<br><small><b>Rank Math Migrator:</b> ' . esc_html( get_post_meta( $page_id, 'rank_math_title', true ) ) . '</small>';
                     }
 
-                        echo '</td>
-                        <td>' .
-                            esc_attr( w3p_get_excerpt( $page_id ) );
+                    echo '</td><td>' . w3p_get_excerpt( $page_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- w3p_get_excerpt() returns an esc_attr()'d string.
 
-                    if ( (int) get_option( 'w3p_enable_yoast_migrator' ) === 1 ) {
-                        echo '<br><small><b>Yoast Migrator:</b> ' . esc_attr( get_post_meta( $page_id, '_yoast_wpseo_metadesc', true ) ) . '</small>';
+                    if ( $show_yoast ) {
+                        echo '<br><small><b>Yoast Migrator:</b> ' . esc_html( get_post_meta( $page_id, '_yoast_wpseo_metadesc', true ) ) . '</small>';
                     }
-                    if ( (int) get_option( 'w3p_enable_rankmath_migrator' ) === 1 ) {
-                        echo '<br><small><b>Rank Math Migrator:</b> ' . esc_attr( get_post_meta( $page_id, 'rank_math_description', true ) ) . '</small>';
+                    if ( $show_rank_math ) {
+                        echo '<br><small><b>Rank Math Migrator:</b> ' . esc_html( get_post_meta( $page_id, 'rank_math_description', true ) ) . '</small>';
                     }
 
-                        echo '</td>
-                    </tr>';
+                    echo '</td></tr>';
                 }
                 ?>
 
@@ -959,70 +1020,19 @@ function w3p_settings() {
             </table>
 
             <?php
-        } elseif ( (string) $tab === 'meta-posts' ) {
-            ?>
-            <h3>Meta Report</h3>
+            $pagination = paginate_links(
+                [
+                    'base'    => add_query_arg( $page_var, '%#%' ),
+                    'format'  => '',
+                    'current' => $report_page,
+                    'total'   => $report->max_num_pages,
+                    'type'    => 'list',
+                ]
+            );
 
-            <table data-replace="jtable" data-search="true" data-locale="en">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Title</th>
-                        <th>SEO Title</th>
-                        <th>SEO Description (excerpt)</th>
-                    </tr>
-                </thead>
-                <tbody>
-
-                <?php
-                $all_page_ids = get_posts(
-                    [
-                        'fields'         => 'ids',
-                        'posts_per_page' => -1,
-                        'post_type'      => 'post',
-                    ]
-                );
-
-                foreach ( $all_page_ids as $page_id ) {
-                    echo '<tr>
-                        <td><small><code>' . intval( $page_id ) . '</code></small></td>
-                        <td>
-                            <b>' . esc_attr( get_the_title( $page_id ) ) . '</b>
-                            <br><small><a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_url( get_permalink( $page_id ) ) . '</a></small>
-                            <br>
-                            <a href="' . esc_url( get_permalink( $page_id ) ) . '">View</a>
-                            <a href="' . esc_url( admin_url( 'post.php?post=' . $page_id . '&action=edit' ) ) . '">Edit</a>
-                        </td>
-                        <td>' .
-                            esc_attr( get_post_meta( $page_id, '_w3p_title', true ) );
-
-                    if ( (int) get_option( 'w3p_enable_yoast_migrator' ) === 1 ) {
-                        echo '<br><small><b>Yoast Migrator:</b> ' . esc_attr( get_post_meta( $page_id, '_yoast_wpseo_title', true ) ) . '</small>';
-                    }
-                    if ( (int) get_option( 'w3p_enable_rankmath_migrator' ) === 1 ) {
-                        echo '<br><small><b>Rank Math Migrator:</b> ' . esc_attr( get_post_meta( $page_id, 'rank_math_title', true ) ) . '</small>';
-                    }
-
-                        echo '</td>
-                        <td>' .
-                            esc_attr( w3p_get_excerpt( $page_id ) );
-
-                    if ( (int) get_option( 'w3p_enable_yoast_migrator' ) === 1 ) {
-                        echo '<br><small><b>Yoast Migrator:</b> ' . esc_attr( get_post_meta( $page_id, '_yoast_wpseo_metadesc', true ) ) . '</small>';
-                    }
-                    if ( (int) get_option( 'w3p_enable_rankmath_migrator' ) === 1 ) {
-                        echo '<br><small><b>Rank Math Migrator:</b> ' . esc_attr( get_post_meta( $page_id, 'rank_math_description', true ) ) . '</small>';
-                    }
-
-                        echo '</td>
-                    </tr>';
-                }
-                ?>
-
-                </tbody>
-            </table>
-
-            <?php
+            if ( $pagination ) {
+                echo '<nav class="tablenav"><div class="tablenav-pages">' . wp_kses_post( $pagination ) . '</div></nav>';
+            }
         } elseif ( (string) $tab === 'tools' ) {
             include 'w3p-settings-tools.php';
         }
