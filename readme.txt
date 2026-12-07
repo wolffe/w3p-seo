@@ -6,7 +6,7 @@ Requires at least: 4.9
 Requires PHP: 7.4
 Requires CP: 2.5
 Tested up to: 2.7.4
-Stable tag: 2.2.1
+Stable tag: 2.2.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,9 @@ For support, feature requests and bug reporting, please visit the [official webs
 Upload and activate the plugin.
 
 == Changelog ==
+
+= 2.2.2 =
+* Fix category, tag and author archives (and search and latest-posts home pages) taking the title, Open Graph tags and schema of their newest post
 
 = 2.2.1 =
 * Confirm compatibility with ClassicPress 2.7.4

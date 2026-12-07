@@ -237,8 +237,51 @@ function w3p_theme_slug_setup() {
 }
 add_action( 'after_setup_theme', 'w3p_theme_slug_setup' );
 
+/**
+ * The post the current page is about, or null on archives, search and a latest-posts home page,
+ * where the global $post is only the first (newest) post of the loop.
+ *
+ * @return WP_Post|null
+ */
+function w3p_get_queried_post() {
+    $object = get_queried_object();
+
+    return $object instanceof WP_Post ? $object : null;
+}
+
+/**
+ * Title and description of a listing page (archive, search or latest-posts home page).
+ *
+ * @return array{title: string, description: string}
+ */
+function w3p_get_listing_meta() {
+    $description = '';
+
+    if ( is_front_page() ) {
+        $title = get_bloginfo( 'name' );
+    } elseif ( is_category() || is_tag() || is_tax() ) {
+        $title       = single_term_title( '', false );
+        $description = term_description();
+    } elseif ( is_author() ) {
+        $title       = get_the_author_meta( 'display_name', get_queried_object_id() );
+        $description = get_the_author_meta( 'description', get_queried_object_id() );
+    } elseif ( is_search() ) {
+        /* translators: %s: search query */
+        $title = sprintf( __( 'Search results for "%s"', 'w3p-seo' ), get_search_query( false ) );
+    } else {
+        $title = get_the_archive_title();
+    }
+
+    $description = wp_strip_all_tags( (string) $description );
+
+    return [
+        'title'       => wp_strip_all_tags( (string) $title ),
+        'description' => $description !== '' ? $description : get_bloginfo( 'description' ),
+    ];
+}
+
 function w3p_document_title( $title ) {
-    global $post;
+    $post = w3p_get_queried_post();
 
     if ( ! $post ) {
         return $title;
@@ -347,11 +390,8 @@ function w3p_wp_head() {
     if ( (int) get_option( 'w3p_enable_title_description' ) === 1 ) {
         if ( is_single() || is_page() ) {
             $excerpt = w3p_get_excerpt( get_the_ID() );
-        } elseif ( is_category() || is_tag() || is_tax() ) {
-            $desc    = term_description();
-            $excerpt = $desc ? wp_strip_all_tags( $desc ) : get_bloginfo( 'description' );
         } else {
-            $excerpt = get_bloginfo( 'description' );
+            $excerpt = w3p_get_listing_meta()['description'];
         }
 
         echo '<meta name="description" content="' . esc_html( $excerpt ) . '">';
@@ -375,6 +415,19 @@ add_action( 'wp_head', 'w3p_wp_head', 1 );
  * @return void
  */
 function w3p_add_canonical_link() {
+    $canonical_url = w3p_get_canonical_url();
+
+    if ( $canonical_url !== '' ) {
+        echo '<link rel="canonical" href="' . esc_url( $canonical_url ) . '">' . "\n";
+    }
+}
+
+/**
+ * Canonical URL of the current page, or an empty string when there is none.
+ *
+ * @return string
+ */
+function w3p_get_canonical_url() {
     $canonical_url = '';
     $request_uri   = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 
@@ -418,9 +471,7 @@ function w3p_add_canonical_link() {
         $canonical_url = get_search_link();
     }
 
-    if ( ! empty( $canonical_url ) && ! is_wp_error( $canonical_url ) ) {
-        echo '<link rel="canonical" href="' . esc_url( $canonical_url ) . '">' . "\n";
-    }
+    return ! empty( $canonical_url ) && ! is_wp_error( $canonical_url ) ? (string) $canonical_url : '';
 }
 
 
@@ -432,11 +483,7 @@ function w3p_add_canonical_link() {
  * @todo https://validator.schema.org/
  */
 function w3p_add_kg_schema() {
-    global $post;
-
-    if ( ! $post ) {
-        return;
-    }
+    $post = w3p_get_queried_post();
 
     add_filter( 'excerpt_more', '__return_empty_string' );
 
@@ -568,7 +615,7 @@ function w3p_add_kg_schema() {
     $schema['@graph'][] = $website;
 
     // Image Schema if a featured image exists
-    if ( has_post_thumbnail( $post->ID ) ) {
+    if ( $post && has_post_thumbnail( $post->ID ) ) {
         $image_attributes = wp_get_attachment_image_src( get_post_thumbnail_id( $post->ID ), 'full' );
         if ( $image_attributes ) {
             $image_schema       = [
@@ -602,6 +649,22 @@ function w3p_add_kg_schema() {
                 'inLanguage'  => $website_language,
             ];
             $schema['@graph'][] = $taxonomy_webpage;
+        }
+    } elseif ( ! $post ) {
+        // Author, date and search pages and a latest-posts home page: describe the listing, not its newest post
+        $listing_url = w3p_get_canonical_url();
+        if ( $listing_url !== '' ) {
+            $listing            = w3p_get_listing_meta();
+            $schema['@graph'][] = [
+                '@type'       => 'WebPage',
+                '@id'         => $listing_url . '#webpage',
+                'url'         => $listing_url,
+                'name'        => $listing['title'],
+                'isPartOf'    => [ '@id' => $home_url . '#website' ],
+                'about'       => [ '@id' => $home_url . '#organization' ],
+                'description' => addcslashes( $listing['description'], '"' ),
+                'inLanguage'  => $website_language,
+            ];
         }
     } else {
         $webpage            = [

@@ -150,33 +150,38 @@ function w3p_remove_html_comments( $content = '' ) {
  * @return void
  */
 function w3p_head_og() {
-    global $post;
-
-    if ( empty( $post->ID ) ) {
-        return;
-    }
+    // Archives, search and a latest-posts home page describe the listing, never its newest post
+    $post = w3p_get_queried_post();
 
     $out = '';
 
-    $w3p_excerpt = w3p_get_excerpt( $post->ID );
-    $w3p_excerpt = w3p_strip_all_shortcodes( $w3p_excerpt );
-    $w3p_excerpt = wp_strip_all_tags( $w3p_excerpt );
-
-    if ( empty( $w3p_excerpt ) ) {
-        $w3p_excerpt = w3p_remove_html_comments( get_the_content( '', '', $post->ID ) );
+    if ( $post ) {
+        $w3p_excerpt = w3p_get_excerpt( $post->ID );
         $w3p_excerpt = w3p_strip_all_shortcodes( $w3p_excerpt );
         $w3p_excerpt = wp_strip_all_tags( $w3p_excerpt );
-        $w3p_excerpt = mb_substr( $w3p_excerpt, 0, 300 );
+
+        if ( empty( $w3p_excerpt ) ) {
+            $w3p_excerpt = w3p_remove_html_comments( get_the_content( '', '', $post ) );
+            $w3p_excerpt = w3p_strip_all_shortcodes( $w3p_excerpt );
+            $w3p_excerpt = wp_strip_all_tags( $w3p_excerpt );
+            $w3p_excerpt = mb_substr( $w3p_excerpt, 0, 300 );
+        }
+
+        $og_type   = w3p_get_og_type( $post->ID );
+        $title     = get_the_title( $post );
+        $permalink = get_permalink( $post );
+    } else {
+        $listing     = w3p_get_listing_meta();
+        $w3p_excerpt = $listing['description'];
+        $og_type     = 'website';
+        $title       = $listing['title'];
+        $permalink   = w3p_get_canonical_url();
     }
 
-    if ( is_category() ) {
-        $w3p_excerpt = wp_strip_all_tags( category_description() );
-    }
+    $out .= '<meta property="og:type" content="' . esc_attr( $og_type ) . '">';
 
-    $out .= '<meta property="og:type" content="' . esc_attr( w3p_get_og_type( $post->ID ) ) . '">';
-
-    $title      = esc_html( wp_strip_all_tags( get_the_title() ) );
-    $permalink  = esc_url( get_permalink() );
+    $title      = esc_html( wp_strip_all_tags( $title ) );
+    $permalink  = esc_url( $permalink );
     $home_url   = esc_url( home_url() );
     $parsed_url = wp_parse_url( $home_url );
     $domain_url = esc_attr( str_replace( 'www.', '', $parsed_url['host'] ) );
@@ -194,12 +199,14 @@ function w3p_head_og() {
         $out .= '<meta property="og:logo" content="' . esc_url( $w3p_kg_logo ) . '">';
     }
 
-    $out .= '<meta property="article:published_time" content="' . esc_attr( get_the_date( 'c' ) ) . '">
-    <meta property="article:modified_time" content="' . esc_attr( get_the_modified_date( 'c' ) ) . '">';
+    if ( $post ) {
+        $out .= '<meta property="article:published_time" content="' . esc_attr( get_the_date( 'c', $post ) ) . '">
+        <meta property="article:modified_time" content="' . esc_attr( get_the_modified_date( 'c', $post ) ) . '">';
+    }
 
     // Only output author on singular content to avoid empty /author/ on homepage or archives
-    if ( is_singular() && ! is_front_page() ) {
-        $out .= '<meta property="article:author" content="' . esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) . '">';
+    if ( $post && is_singular() && ! is_front_page() ) {
+        $out .= '<meta property="article:author" content="' . esc_url( get_author_posts_url( (int) $post->post_author ) ) . '">';
     }
 
     $out .= '<meta name="pinterest-rich-pin" content="true">
@@ -214,7 +221,7 @@ function w3p_head_og() {
     <meta property="twitter:description" content="' . esc_attr( $w3p_excerpt ) . '">';
 
     // Facebook
-    if ( ! has_post_thumbnail( $post->ID ) ) {
+    if ( ! $post || ! has_post_thumbnail( $post->ID ) ) {
         $fb_default_image = get_option( 'w3p_fb_default_image' );
         if ( ! empty( $fb_default_image ) ) {
             $out .= '<meta property="og:image" content="' . esc_url( $fb_default_image ) . '">';
