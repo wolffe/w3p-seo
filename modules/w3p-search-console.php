@@ -160,7 +160,7 @@ function w3p_head_og() {
         $w3p_excerpt = w3p_strip_all_shortcodes( $w3p_excerpt );
         $w3p_excerpt = wp_strip_all_tags( $w3p_excerpt );
 
-        if ( empty( $w3p_excerpt ) ) {
+        if ( empty( $w3p_excerpt ) && ! post_password_required( $post ) ) {
             $w3p_excerpt = w3p_remove_html_comments( get_the_content( '', '', $post ) );
             $w3p_excerpt = w3p_strip_all_shortcodes( $w3p_excerpt );
             $w3p_excerpt = wp_strip_all_tags( $w3p_excerpt );

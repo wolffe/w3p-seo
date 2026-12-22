@@ -357,6 +357,12 @@ function w3p_get_excerpt( $post_id ) {
         return '';
     }
 
+    // Password-protected posts: like WordPress itself, show neither the excerpt nor the content until the
+    // password is entered. A custom SEO description (above) is written to be public, so it is still used.
+    if ( post_password_required( $post ) ) {
+        return '';
+    }
+
     if ( ! empty( $post->post_excerpt ) ) {
         return esc_attr( wp_strip_all_tags( w3p_strip_all_shortcodes( $post->post_excerpt ) ) );
     }
