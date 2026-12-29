@@ -524,8 +524,6 @@ function w3p_get_canonical_url() {
 function w3p_add_kg_schema() {
     $post = w3p_get_queried_post();
 
-    add_filter( 'excerpt_more', '__return_empty_string' );
-
     $w3p_kg_type = get_option( 'w3p_kg_type' );
     $w3p_kg_name = get_option( 'w3p_kg_name' );
     $w3p_kg_logo = get_option( 'w3p_kg_logo' );

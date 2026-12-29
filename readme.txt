@@ -64,6 +64,7 @@ Upload and activate the plugin.
 * Fix: Posts and pages are no longer set to noindex when the sitemap is on and its post type boxes were never saved; new post types are included until you untick them
 * Fix: Page 2 and later of archives, the blog, search results and multi-page posts have their own canonical and og:url instead of those of page 1
 * Fix: WordPress's own sitemap stays on after installing the plugin; it is only switched off when you untick and save Enable XML sitemap
+* Fix: The theme's "Read more" text is no longer removed from excerpts
 * Fix: Schema shows quotes, apostrophes and ampersands as plain characters
 * Fix: The description and noindex box of a static blog page work
 * Fix: Schema for a Person links to that person and includes the logo; pages without a featured image no longer point to a missing image
