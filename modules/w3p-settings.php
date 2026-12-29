@@ -107,7 +107,7 @@ function w3p_settings() {
                             <th scope="row"><label>Sitemap</label></th>
                             <td>
                                 <p>
-                                    <input name="w3p_enable_sitemap" id="w3p_enable_sitemap" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'w3p_enable_sitemap' ) ); ?>> <label for="w3p_enable_sitemap">Enable XML sitemap</label>
+                                    <input name="w3p_enable_sitemap" id="w3p_enable_sitemap" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'w3p_enable_sitemap', 1 ) ); ?>> <label for="w3p_enable_sitemap">Enable XML sitemap</label>
                                 </p>
                             </td>
                         </tr>
@@ -803,12 +803,13 @@ function w3p_settings() {
                             update_option( 'w3p_enable_sitemap_' . strtolower( $type->name ), $value );
                         }
                     }
+                    w3p_flush_llms_txt();
 
                     echo '<div class="updated notice is-dismissible"><p>Settings updated!</p></div>';
                 }
                 ?>
                 <p>This section allows you to customize which post types you want displayed in your XML sitemap.</p>
-                <p>By default, when you install W3P, all post types are hidden. You can include post types by ticking the boxes below.</p>
+                <p>All post types are included by default. Untick a post type to leave it out of the sitemap and set it to noindex.</p>
 
                 <p><a href="<?php echo esc_url( trailingslashit( home_url( '/' ) ) ); ?>wp-sitemap.xml">See your sitemap here.</a></p>
 
@@ -848,7 +849,7 @@ function w3p_settings() {
                                                 </summary>
                                                 <div class="summary-content">
                                                     <p>
-                                                        <input name="w3p_enable_sitemap_' . esc_attr( strtolower( $type->name ) ) . '" id="w3p_enable_sitemap_' . esc_attr( strtolower( $type->name ) ) . '" type="checkbox" value="1" ' . checked( 1, (int) get_option( 'w3p_enable_sitemap_' . strtolower( $type->name ) ), false ) . '> <label for="w3p_enable_sitemap_' . esc_attr( strtolower( $type->name ) ) . '">Show <b>' . esc_html( $type->label ) . '</b> in sitemap</label>
+                                                        <input name="w3p_enable_sitemap_' . esc_attr( strtolower( $type->name ) ) . '" id="w3p_enable_sitemap_' . esc_attr( strtolower( $type->name ) ) . '" type="checkbox" value="1" ' . checked( 1, (int) get_option( 'w3p_enable_sitemap_' . strtolower( $type->name ), 1 ), false ) . '> <label for="w3p_enable_sitemap_' . esc_attr( strtolower( $type->name ) ) . '">Show <b>' . esc_html( $type->label ) . '</b> in sitemap</label>
                                                     </p>
                                                 </div>
                                             </details>';
@@ -922,7 +923,7 @@ function w3p_settings() {
                                                 </summary>
                                                 <div class="summary-content">
                                                     <p>
-                                                        <input name="w3p_enable_sitemap_' . esc_attr( $taxonomy->name ) . '" id="w3p_enable_sitemap_' . esc_attr( $taxonomy->name ) . '" type="checkbox" value="1" ' . checked( 1, (int) get_option( 'w3p_enable_sitemap_' . $taxonomy->name ), false ) . '> <label for="w3p_enable_sitemap_' . esc_attr( $taxonomy->name ) . '">Show <b>' . esc_html( $taxonomy->label ) . '</b> in sitemap</label>
+                                                        <input name="w3p_enable_sitemap_' . esc_attr( $taxonomy->name ) . '" id="w3p_enable_sitemap_' . esc_attr( $taxonomy->name ) . '" type="checkbox" value="1" ' . checked( 1, (int) get_option( 'w3p_enable_sitemap_' . $taxonomy->name, 1 ), false ) . '> <label for="w3p_enable_sitemap_' . esc_attr( $taxonomy->name ) . '">Show <b>' . esc_html( $taxonomy->label ) . '</b> in sitemap</label>
                                                     </p>
                                                 </div>
                                             </details>';

@@ -61,8 +61,12 @@ Upload and activate the plugin.
 
 = 2.2.4 =
 * Fix archives showing the breadcrumb schema of their newest post; schema, content and template breadcrumbs now share one trail, as in the WordPress version
+* Fix: Posts and pages are no longer set to noindex when the sitemap is on and its post type boxes were never saved; new post types are included until you untick them
+* Fix: WordPress's own sitemap stays on after installing the plugin; it is only switched off when you untick and save Enable XML sitemap
 * Fix: Schema shows quotes, apostrophes and ampersands as plain characters
+* Fix: The description and noindex box of a static blog page work
 * Fix: Schema for a Person links to that person and includes the logo; pages without a featured image no longer point to a missing image
+* Fix: llms.txt leaves out post types that are switched off in the sitemap settings
 = 2.2.3 =
 * Fix password-protected posts and pages showing their text in the meta description, Open Graph and Twitter descriptions, schema and [subpages] before the password is entered; a custom SEO description is still used (props [kta1kri](https://github.com/kta1kri))
 

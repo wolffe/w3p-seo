@@ -61,10 +61,10 @@ add_filter( 'wp_handle_upload_prefilter', 'w3p_convert_filename_to_lowercase', 2
 
 
 
-// Sitemaps
-if ( (int) get_option( 'w3p_enable_sitemap' ) === 0 ) {
+// Sitemaps. WordPress' own sitemap is left alone until the setting is saved.
+if ( (string) get_option( 'w3p_enable_sitemap', 'unset' ) === '0' ) {
     add_filter( 'wp_sitemaps_enabled', '__return_false' );
-} else {
+} elseif ( (int) get_option( 'w3p_enable_sitemap' ) === 1 ) {
     add_filter( 'wp_sitemaps_post_types', 'w3p_remove_post_type_from_wp_sitemap' );
     add_filter( 'wp_sitemaps_taxonomies', 'w3p_remove_tax_from_sitemap' );
 
@@ -96,6 +96,16 @@ if ( (int) get_option( 'w3p_enable_sitemap' ) === 0 ) {
 
     // Exclude posts/pages with noindex meta from sitemap
     add_filter( 'wp_sitemaps_posts_query_args', 'w3p_exclude_noindex_from_sitemap', 10, 2 );
+}
+
+/**
+ * Whether a post type is switched off in the sitemap settings, which also sets it to noindex.
+ *
+ * @param string $post_type Post type name.
+ * @return bool
+ */
+function w3p_is_post_type_hidden( $post_type ) {
+    return (int) get_option( 'w3p_enable_sitemap' ) === 1 && (int) get_option( 'w3p_enable_sitemap_' . strtolower( $post_type ), 1 ) === 0;
 }
 
 function w3p_remove_post_type_from_wp_sitemap( $post_types ) {
@@ -398,9 +408,11 @@ function w3p_wp_head() {
     w3p_add_canonical_link();
 
     if ( (int) get_option( 'w3p_enable_title_description' ) === 1 ) {
-        if ( is_single() || is_page() ) {
-            $excerpt = w3p_get_excerpt( get_the_ID() );
-        } else {
+        $post    = w3p_get_queried_post();
+        $excerpt = $post ? w3p_get_excerpt( $post->ID ) : '';
+
+        // Archives, search, and a blog page without a description of its own
+        if ( $excerpt === '' && ! is_singular() ) {
             $excerpt = w3p_get_listing_meta()['description'];
         }
 
@@ -742,22 +754,10 @@ function w3p_filter_wp_robots( $robots ) {
         return $robots;
     }
 
-    if ( is_singular() ) {
-        global $post;
-
-        if ( ! isset( $post->ID ) ) {
-            return $robots;
-        }
-
-        $post_type = $post->post_type;
-        if ( empty( $post_type ) ) {
-            $post_type = get_post_type( $post->ID );
-        }
-
-        if ( $post_type && (
-            (int) get_post_meta( $post->ID, '_w3p_noindex', true ) === 1 ||
-            ( (int) get_option( 'w3p_enable_sitemap' ) === 1 && (int) get_option( 'w3p_enable_sitemap_' . strtolower( $post_type ) ) === 0 )
-        ) ) {
+    // Posts, pages and a static blog page
+    $post = w3p_get_queried_post();
+    if ( $post ) {
+        if ( (int) get_post_meta( $post->ID, '_w3p_noindex', true ) === 1 || w3p_is_post_type_hidden( $post->post_type ) ) {
             $robots['noindex']  = true;
             $robots['nofollow'] = true;
 

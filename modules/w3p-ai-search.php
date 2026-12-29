@@ -93,6 +93,10 @@ function w3p_build_llms_txt() {
     ];
 
     foreach ( $sections as $heading => $args ) {
+        if ( w3p_is_post_type_hidden( $args['post_type'] ) ) {
+            continue;
+        }
+
         $posts = get_posts(
             $args + [
                 'post_status'   => 'publish',
