@@ -53,14 +53,13 @@ function w3p_search_console_footer() {
         $name = get_bloginfo( 'name' );
         $url  = get_bloginfo( 'url' );
 
+        $images = array_values( array_filter( [ esc_url( get_option( 'w3p_local_image_1' ) ), esc_url( get_option( 'w3p_local_image_2' ) ) ] ) );
+
         // Create Organization schema
         $organization_schema = [
             '@context'    => 'https://schema.org',
             '@type'       => 'Organization',
-            'image'       => [
-                esc_url( get_option( 'w3p_local_image_1' ) ),
-                esc_url( get_option( 'w3p_local_image_2' ) ),
-            ],
+            'image'       => $images,
             'name'        => esc_html( $name ),
             'url'         => esc_url( $url ),
             'description' => esc_html( get_bloginfo( 'description' ) ),
@@ -79,10 +78,7 @@ function w3p_search_console_footer() {
         $local_business_schema = [
             '@context'   => 'https://schema.org',
             '@type'      => 'LocalBusiness',
-            'image'      => [
-                esc_url( get_option( 'w3p_local_image_1' ) ),
-                esc_url( get_option( 'w3p_local_image_2' ) ),
-            ],
+            'image'      => $images,
             'name'       => esc_html( $name ),
             'url'        => esc_url( $url ),
             'address'    => [
@@ -95,9 +91,7 @@ function w3p_search_console_footer() {
             ],
             'telephone'  => esc_html( $w3p_telephone ),
             'priceRange' => '$$',
-            'sameAs'     => [
-                esc_url( $twitter_author_rel ),
-            ],
+            'sameAs'     => $twitter_author_rel ? [ esc_url( 'https://twitter.com/' . $twitter_author_rel ) ] : [],
         ];
 
         // Add Country schema if code is set
