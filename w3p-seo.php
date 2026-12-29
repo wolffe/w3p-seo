@@ -77,14 +77,14 @@ function w3p_admin_enqueue_scripts( $hook_suffix ) {
         return;
     }
 
-    wp_enqueue_style( 'ui', plugins_url( 'assets/css/ui.css', __FILE__ ), [], W3P_VERSION );
+    wp_enqueue_style( 'w3p-ui', plugins_url( 'assets/css/ui.css', __FILE__ ), [], W3P_VERSION );
 
     if ( ! $plugin_screen ) {
         return;
     }
 
-    wp_enqueue_style( 'datatable', plugins_url( 'assets/css/datatable.min.css', __FILE__ ), [], W3P_VERSION );
-    wp_enqueue_script( 'datatable', plugins_url( 'assets/js/datatable.min.js', __FILE__ ), [], W3P_VERSION, true );
+    wp_enqueue_style( 'w3p-datatable', plugins_url( 'assets/css/datatable.min.css', __FILE__ ), [], W3P_VERSION );
+    wp_enqueue_script( 'w3p-datatable', plugins_url( 'assets/js/datatable.min.js', __FILE__ ), [], W3P_VERSION, true );
 }
 
 add_action( 'admin_enqueue_scripts', 'w3p_admin_enqueue_scripts' );
