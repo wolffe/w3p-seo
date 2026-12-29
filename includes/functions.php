@@ -559,24 +559,27 @@ function w3p_add_kg_schema() {
         '@graph'   => [],
     ];
 
+    $publisher_id = $home_url . ( $w3p_kg_type === 'person' ? '#/schema/person/befdcbacc39f99e9674d54b0979b20b6' : '#organization' );
+    $logo         = [
+        '@type'      => 'ImageObject',
+        '@id'        => $home_url . '#logo',
+        'inLanguage' => $website_language,
+        'url'        => $w3p_kg_logo,
+        'contentUrl' => $w3p_kg_logo,
+        'width'      => $w3p_kg_logo_width,
+        'height'     => $w3p_kg_logo_height,
+        'caption'    => $w3p_kg_name,
+    ];
+
     // Organization Schema
     if ( $w3p_kg_type === 'organization' ) {
         $organization       = [
             '@type'  => 'Organization',
-            '@id'    => $home_url . '#organization',
+            '@id'    => $publisher_id,
             'name'   => $w3p_kg_name,
             'url'    => $home_url,
             'sameAs' => $w3p_kg_same_as,
-            'logo'   => [
-                '@type'      => 'ImageObject',
-                '@id'        => $home_url . '#logo',
-                'inLanguage' => $website_language,
-                'url'        => $w3p_kg_logo,
-                'contentUrl' => $w3p_kg_logo,
-                'width'      => $w3p_kg_logo_width,
-                'height'     => $w3p_kg_logo_height,
-                'caption'    => $w3p_kg_name,
-            ],
+            'logo'   => $logo,
             'image'  => [
                 '@id' => $home_url . '#logo',
             ],
@@ -588,11 +591,9 @@ function w3p_add_kg_schema() {
     if ( $w3p_kg_type === 'person' ) {
         $person             = [
             '@type' => [ 'Person', 'Organization' ],
-            '@id'   => $home_url . '#/schema/person/befdcbacc39f99e9674d54b0979b20b6',
+            '@id'   => $publisher_id,
             'name'  => $w3p_kg_name,
-            'logo'  => [
-                '@id' => $home_url . '#personlogo',
-            ],
+            'logo'  => $logo,
         ];
         $schema['@graph'][] = $person;
     }
@@ -605,7 +606,7 @@ function w3p_add_kg_schema() {
         'name'            => $website_name,
         'description'     => $website_description,
         'publisher'       => [
-            '@id' => $home_url . '#organization',
+            '@id' => $publisher_id,
         ],
         'inLanguage'      => $website_language,
     ];
@@ -654,8 +655,8 @@ function w3p_add_kg_schema() {
                 'url'         => $term_url,
                 'name'        => $term_name,
                 'isPartOf'    => [ '@id' => $home_url . '#website' ],
-                'about'       => [ '@id' => $home_url . '#organization' ],
-                'description' => addcslashes( $term_desc, '"' ),
+                'about'       => [ '@id' => $publisher_id ],
+                'description' => $term_desc,
                 'inLanguage'  => $website_language,
             ];
             $schema['@graph'][] = $taxonomy_webpage;
@@ -671,8 +672,8 @@ function w3p_add_kg_schema() {
                 'url'         => $listing_url,
                 'name'        => $listing['title'],
                 'isPartOf'    => [ '@id' => $home_url . '#website' ],
-                'about'       => [ '@id' => $home_url . '#organization' ],
-                'description' => addcslashes( $listing['description'], '"' ),
+                'about'       => [ '@id' => $publisher_id ],
+                'description' => $listing['description'],
                 'inLanguage'  => $website_language,
             ];
         }
@@ -683,14 +684,10 @@ function w3p_add_kg_schema() {
             'url'                => get_permalink( $post->ID ),
             'name'               => get_the_title( $post->ID ),
             'isPartOf'           => [ '@id' => $home_url . '#website' ],
-            'about'              => [ '@id' => $home_url . '#organization' ],
-            'primaryImageOfPage' => [
-                '@type' => 'ImageObject',
-                '@id'   => get_permalink( $post->ID ) . '#primaryimage',
-            ],
+            'about'              => [ '@id' => $publisher_id ],
             'datePublished'      => get_the_date( 'c', $post->ID ),
             'dateModified'       => get_the_modified_time( 'c', $post->ID ),
-            'description'        => addcslashes( w3p_get_excerpt( $post->ID ), '"' ),
+            'description'        => w3p_get_excerpt( $post->ID ),
             'inLanguage'         => $website_language,
             'potentialAction'    => [
                 '@type'  => 'ReadAction',
