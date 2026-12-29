@@ -162,27 +162,29 @@ function w3p_head_og() {
         }
 
         $og_type   = w3p_get_og_type( $post->ID );
-        $title     = get_the_title( $post );
-        $permalink = get_permalink( $post );
+        $title     = w3p_document_title( get_the_title( $post ) );
     } else {
         $listing     = w3p_get_listing_meta();
         $w3p_excerpt = $listing['description'];
         $og_type     = 'website';
         $title       = $listing['title'];
-        $permalink   = w3p_get_canonical_url();
     }
 
     $out .= '<meta property="og:type" content="' . esc_attr( $og_type ) . '">';
 
     $title      = esc_html( wp_strip_all_tags( $title ) );
-    $permalink  = esc_url( $permalink );
+    $permalink  = esc_url( w3p_get_canonical_url() );
     $home_url   = esc_url( home_url() );
     $parsed_url = wp_parse_url( $home_url );
     $domain_url = esc_attr( str_replace( 'www.', '', $parsed_url['host'] ) );
 
+    // Pages without an address of their own, such as 404 pages, have none
+    if ( $permalink !== '' ) {
+        $out .= '<meta property="og:url" content="' . $permalink . '"><meta property="twitter:url" content="' . $permalink . '">';
+    }
+
     // Open Graph
     $out .= '<meta property="og:locale" content="' . esc_attr( get_locale() ) . '">
-    <meta property="og:url" content="' . $permalink . '">
     <meta property="og:site_name" content="' . esc_html( get_bloginfo( 'name' ) ) . '">
     <meta property="og:title" content="' . $title . '">
     <meta property="og:description" content="' . esc_attr( $w3p_excerpt ) . '">';
@@ -207,18 +209,21 @@ function w3p_head_og() {
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:domain" content="' . $domain_url . '">
-    <meta property="twitter:url" content="' . $permalink . '">
-
-    <meta property="twitter:site" content="@' . esc_attr( get_option( 'w3p_twitter_author' ) ) . '">
-    <meta property="twitter:creator" content="@' . esc_attr( get_option( 'w3p_twitter_author' ) ) . '">
     <meta property="twitter:title" content="' . $title . '">
     <meta property="twitter:description" content="' . esc_attr( $w3p_excerpt ) . '">';
+
+    $twitter_author = get_option( 'w3p_twitter_author' );
+    if ( $twitter_author ) {
+        $out .= '<meta property="twitter:site" content="@' . esc_attr( $twitter_author ) . '">
+        <meta property="twitter:creator" content="@' . esc_attr( $twitter_author ) . '">';
+    }
 
     // Facebook
     if ( ! $post || ! has_post_thumbnail( $post->ID ) ) {
         $fb_default_image = get_option( 'w3p_fb_default_image' );
         if ( ! empty( $fb_default_image ) ) {
-            $out .= '<meta property="og:image" content="' . esc_url( $fb_default_image ) . '">';
+            $out .= '<meta property="og:image" content="' . esc_url( $fb_default_image ) . '">
+            <meta property="twitter:image" content="' . esc_url( $fb_default_image ) . '">';
         }
     } else {
         // Get thumbnail ID once and reuse it
@@ -237,16 +242,7 @@ function w3p_head_og() {
         }
     }
 
-    // Define allowed tags and attributes
-    $allowed_tags         = wp_kses_allowed_html( 'post' );
-    $allowed_tags['meta'] = [
-        'property' => true,
-        'content'  => true,
-        'name'     => true,
-    ];
-
-    // Output sanitized HTML
-    echo wp_kses( $out, $allowed_tags );
+    echo $out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each value is escaped above.
 }
 
 
