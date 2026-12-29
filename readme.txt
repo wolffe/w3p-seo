@@ -59,6 +59,8 @@ Upload and activate the plugin.
 
 == Changelog ==
 
+= 2.2.4 =
+* Fix archives showing the breadcrumb schema of their newest post; schema, content and template breadcrumbs now share one trail, as in the WordPress version
 = 2.2.3 =
 * Fix password-protected posts and pages showing their text in the meta description, Open Graph and Twitter descriptions, schema and [subpages] before the password is entered; a custom SEO description is still used (props [kta1kri](https://github.com/kta1kri))
 

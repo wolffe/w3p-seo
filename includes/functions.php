@@ -705,106 +705,26 @@ function w3p_add_kg_schema() {
                 ],
             ],
         ];
+        if ( ! empty( $image_attributes ) ) {
+            $webpage['primaryImageOfPage'] = [ '@id' => $home_url . '#primaryimage' ];
+        }
         $schema['@graph'][] = $webpage;
     }
 
+    // JSON holds plain text, not HTML entities
+    array_walk_recursive(
+        $schema,
+        static function ( &$value ) {
+            $value = is_string( $value ) ? html_entity_decode( $value, ENT_QUOTES, 'UTF-8' ) : $value;
+        }
+    );
+
     // Output JSON-LD script
-    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>';
+    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>';
 }
 
 
 
-
-/** ALPHA */
-function w3p_breadcrumbs_schema() {
-    if ( is_home() || is_front_page() ) {
-        return;
-    }
-
-    global $post;
-
-    $out = '<div class="w3p-breadcrumbs" itemscope itemtype="https://schema.org/BreadcrumbList">
-        <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <a href="' . esc_url( home_url( '/' ) ) . '" class="home-link" itemprop="item" rel="home"><span itemprop="name">' . __( 'Home', 'w3p-seo' ) . '</span></a>
-            <meta itemprop="position" content="1">
-        </span>';
-
-    if ( is_singular( 'post' ) ) {
-        foreach ( wp_get_post_categories( $post->ID ) as $c ) {
-            $cat  = get_category( $c );
-            $out .= '<span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                <a href="' . get_category_link( $cat ) . '" itemprop="item"><span itemprop="name">' . esc_html( $cat->name ) . '</span></a>
-                <meta itemprop="position" content="2">
-            </span>';
-        }
-
-        $out .= '<span class="current-page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <a href="' . get_permalink( $post->ID ) . '" itemprop="item"><span itemprop="name">' . esc_html( get_the_title( $post->ID ) ) . '</span></a>
-            <meta itemprop="position" content="3">
-        </span>';
-    } elseif ( is_page() && ! $post->post_parent ) {
-        $out .= '<span class="current-page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <span itemprop="name">' . esc_html( get_the_title( $post->ID ) ) . '</span>
-            <meta itemprop="position" content="2">
-        </span>';
-    } elseif ( is_page() && $post->post_parent ) {
-        $parent_id   = $post->post_parent;
-        $breadcrumbs = [];
-
-        while ( $parent_id ) {
-            $page = get_page( $parent_id );
-
-            $breadcrumbs[] .= '<span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                <a href="' . get_permalink( $page->ID ) . '" itemprop="item"><span itemprop="name">' . esc_html( get_the_title( $page->ID ) ) . '</span></a>
-                <meta itemprop="position" content="2">
-            </span>';
-            $parent_id      = $page->post_parent;
-        }
-
-        $breadcrumbs = array_reverse( $breadcrumbs );
-
-        foreach ( $breadcrumbs as $crumb ) {
-            $out .= $crumb;
-        }
-
-        $out .= '<span class="current-page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <a href="' . get_permalink( $post->ID ) . '" itemprop="item"><span itemprop="name">' . esc_html( get_the_title( $post->ID ) ) . '</span></a>
-            <meta itemprop="position" content="3">
-        </span>';
-    }
-
-    if ( get_query_var( 'paged' ) ) {
-        if ( is_category() || is_day() || is_month() || is_year() || is_search() || is_tag() || is_author() ) {
-            echo ' (';
-        }
-
-        $out .= __( 'Page', 'w3p-seo' ) . ' ' . get_query_var( 'paged' );
-
-        if ( is_category() || is_day() || is_month() || is_year() || is_search() || is_tag() || is_author() ) {
-            echo ')';
-        }
-    }
-
-    $out .= '</div>
-    <style>.w3p-breadcrumbs{margin:16px 0;font-size:13px}.w3p-breadcrumbs>span:not(:last-child)::after{content:"›";padding:0 6px}.w3p-breadcrumbs .current-page{font-weight:500}</style>';
-
-    return $out;
-}
-
-
-
-function w3p_breadcrumbs_filter( $content ) {
-    $custom_content  = w3p_breadcrumbs_schema();
-    $custom_content .= $content;
-
-    return $custom_content;
-}
-
-
-
-if ( (int) get_option( 'w3p_schema_breadcrumbs' ) === 1 ) {
-    add_filter( 'the_content', 'w3p_breadcrumbs_filter' );
-}
 
 /**
  * Robots meta handling using WordPress 5.7+ native filter.
