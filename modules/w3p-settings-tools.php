@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+?>
 <h1><?php esc_html_e( 'SEO Plugin Cleanup Tools', 'w3p-seo' ); ?></h1>
 
 <p><?php esc_html_e( 'Use these tools to clean up leftover data from other SEO plugins when migrating to W3P SEO.', 'w3p-seo' ); ?></p>
