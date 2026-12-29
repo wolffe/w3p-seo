@@ -2,10 +2,10 @@
 /**
  * Plugin Name: W3P SEO
  * Plugin URI: https://getbutterfly.com/wordpress-plugins/w3p-seo/
- * Description: W3P SEO aims to provide advanced options for any web developer. W3P SEO has options for search engines, such as ownership verification, local business JSON-LD data, Open Graph, analytics, header and footer easy code insertion and optimised SEO defaults.
+ * Description: Lightweight SEO: titles, descriptions, Open Graph, schema, sitemaps, ownership verification, plus llms.txt and AI crawler controls.
  * Author: Ciprian Popescu
  * Author URI: https://getbutterfly.com/
- * Version: 2.2.3
+ * Version: 2.2.4
  * Requires PHP: 7.4
  * Requires CP: 2.5
  * Text Domain: w3p-seo
@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'W3P_URL', WP_PLUGIN_URL . '/' . dirname( plugin_basename( __FILE__ ) ) );
 define( 'W3P_PATH', plugin_dir_path( __FILE__ ) );
-define( 'W3P_VERSION', '2.2.3' );
+define( 'W3P_VERSION', '2.2.4' );
 
 // Load every setting read on the front end with one query; one that was never saved would cost a query each
 if ( function_exists( 'wp_prime_option_caches' ) ) {
