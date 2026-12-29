@@ -62,6 +62,7 @@ Upload and activate the plugin.
 = 2.2.4 =
 * Fix archives showing the breadcrumb schema of their newest post; schema, content and template breadcrumbs now share one trail, as in the WordPress version
 * Fix: Posts and pages are no longer set to noindex when the sitemap is on and its post type boxes were never saved; new post types are included until you untick them
+* Fix: Page 2 and later of archives, the blog, search results and multi-page posts have their own canonical and og:url instead of those of page 1
 * Fix: WordPress's own sitemap stays on after installing the plugin; it is only switched off when you untick and save Enable XML sitemap
 * Fix: Schema shows quotes, apostrophes and ampersands as plain characters
 * Fix: The description and noindex box of a static blog page work

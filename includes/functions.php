@@ -453,10 +453,13 @@ function w3p_get_canonical_url() {
     $canonical_url = '';
     $request_uri   = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 
+    if ( is_singular() ) {
+        // Posts, pages and a static front page, with the page number of multi-page posts
+        return (string) wp_get_canonical_url();
+    }
+
     if ( is_front_page() ) {
         $canonical_url = home_url( '/' );
-    } elseif ( is_singular() ) {
-        $canonical_url = get_permalink();
     } elseif ( is_category() || is_tag() || is_tax() ) {
         $term = get_queried_object();
         if ( $term && ! is_wp_error( $term ) ) {
@@ -493,7 +496,21 @@ function w3p_get_canonical_url() {
         $canonical_url = get_search_link();
     }
 
-    return ! empty( $canonical_url ) && ! is_wp_error( $canonical_url ) ? (string) $canonical_url : '';
+    if ( empty( $canonical_url ) || is_wp_error( $canonical_url ) ) {
+        return '';
+    }
+
+    // Page 2 and later of a listing
+    $paged = (int) get_query_var( 'paged' );
+    if ( $paged > 1 ) {
+        global $wp_rewrite;
+
+        $canonical_url = $wp_rewrite->using_permalinks() && ! str_contains( $canonical_url, '?' )
+            ? user_trailingslashit( trailingslashit( $canonical_url ) . $wp_rewrite->pagination_base . '/' . $paged, 'paged' )
+            : add_query_arg( 'paged', $paged, $canonical_url );
+    }
+
+    return (string) $canonical_url;
 }
 
 
