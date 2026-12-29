@@ -71,6 +71,8 @@ Upload and activate the plugin.
 * Fix: The local business schema uses the full X profile address and leaves out empty images
 * Fix: Open Graph uses the custom SEO title, adds the default image to X cards, and leaves out empty X usernames and addresses
 * Fix: llms.txt leaves out post types that are switched off in the sitemap settings
+* Settings are loaded with one database query, and Open Graph tags are built faster
+
 = 2.2.3 =
 * Fix password-protected posts and pages showing their text in the meta description, Open Graph and Twitter descriptions, schema and [subpages] before the password is entered; a custom SEO description is still used (props [kta1kri](https://github.com/kta1kri))
 

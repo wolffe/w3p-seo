@@ -35,6 +35,11 @@ define( 'W3P_URL', WP_PLUGIN_URL . '/' . dirname( plugin_basename( __FILE__ ) ) 
 define( 'W3P_PATH', plugin_dir_path( __FILE__ ) );
 define( 'W3P_VERSION', '2.2.3' );
 
+// Load every setting read on the front end with one query; one that was never saved would cost a query each
+if ( function_exists( 'wp_prime_option_caches' ) ) {
+    wp_prime_option_caches( [ 'w3p_enable_sitemap', 'w3p_enable_sitemap_users', 'w3p_enable_sitemap_post', 'w3p_enable_sitemap_page', 'w3p_enable_title_description', 'w3p_schema_breadcrumbs', 'w3p_image_alt', 'w3p_noindex_queries', 'w3p_llms_txt', 'w3p_og', 'w3p_fb_default_image', 'w3p_twitter_author', 'w3p_google_webmaster', 'w3p_bing_webmaster', 'w3p_pinterest_webmaster', 'w3p_local', 'w3p_kg_type', 'w3p_kg_name', 'w3p_kg_logo', 'w3p_kg_same_as', 'w3p_disable_search_action' ] );
+}
+
 require 'includes/functions.php';
 require 'includes/meta.php';
 
